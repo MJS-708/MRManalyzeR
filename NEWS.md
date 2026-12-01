@@ -1,3 +1,22 @@
+# MRManalyzeR (development version)
+
+* `guideSpatialPanel()` collects, for every feature of one or more processed
+  datasets, the evidence for putting it on an MRM panel for spatial
+  acquisition (mass spectrometry imaging, e.g. DESI- or MALDI-MRM): detection
+  per group, change in each comparison, pathway branch, the other compounds
+  on the same channel, and feature-metadata columns such as each
+  transition's collision energy and cone voltage. It writes these to a
+  workbook with a suggested YES/NO and its reason. It does not decide: the
+  `spatial_panel` column stays empty until you set it.
+* `writeSpatialPanel()` writes the transition lists for that acquisition,
+  one CSV per polarity named `<date>_<label>_<neg|pos>.csv`, from a guide or
+  from the feature metadata of one or more workbooks. Transitions that cannot
+  be told apart at unit resolution become one channel, named after every
+  compound measured in it. Features are chosen from the YES/NO column, by
+  name or in the console, and the choice is recorded back in the guide. The
+  collision energy and cone voltage come from the `CE` and `Cone` columns; a
+  channel without them stops the write.
+
 # MRManalyzeR 0.99.10
 
 First Bioconductor release, in Bioconductor 3.24.
