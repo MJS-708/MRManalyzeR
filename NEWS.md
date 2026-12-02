@@ -16,6 +16,8 @@
   name or in the console, and the choice is recorded back in the guide. The
   collision energy and cone voltage come from the `CE` and `Cone` columns; a
   channel without them stops the write.
+* `readTargetLynx()` reads a TargetLynx sheet that holds a single compound
+  (one quantified on its own, say) instead of skipping it with a warning.
 
 # MRManalyzeR 0.99.10
 

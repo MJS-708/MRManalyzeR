@@ -55,14 +55,31 @@ extractTable <- function(lcms_wb, tl_headers, data_tab_names = NULL) {
 
     compoundsindex <- grep("Compound", lcms$ID)
 
-    if(length(compoundsindex) < 2){
-      warning(sprintf("Sheet '%s': fewer than 2 compound blocks found; skipped.",
+    if(length(compoundsindex) == 0){
+      warning(sprintf("Sheet '%s': no compound blocks found; skipped.",
                       lcms_sheetNames[s]))
       next
     }
 
-    # Blocks are evenly spaced; subtract 2 header rows to get sample count
-    injections <- compoundsindex[2] - compoundsindex[1] - 2
+    # Blocks are evenly spaced; subtract 2 header rows to get sample count.
+    # A sheet holding a single compound - one quantified on its own, say -
+    # has no second block to space against, so its injections run from the
+    # header to the first row without a name.
+    injections <- if(length(compoundsindex) >= 2){
+      compoundsindex[2] - compoundsindex[1] - 2
+    } else {
+      first <- compoundsindex + 2
+      if(first > nrow(lcms)) 0L else {
+        nm  <- as.character(lcms$Name[first:nrow(lcms)])
+        gap <- which(is.na(nm) | !nzchar(trimws(nm)))
+        if(length(gap)) gap[1] - 1L else length(nm)
+      }
+    }
+    if(injections < 1){
+      warning(sprintf("Sheet '%s': no injections under its compound block; skipped.",
+                      lcms_sheetNames[s]))
+      next
+    }
 
     # Vectorized compound-name extraction (parse "Compound: <name>" row)
     comp_names <- vapply(compoundsindex, function(i){
